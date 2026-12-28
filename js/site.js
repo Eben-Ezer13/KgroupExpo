@@ -34,6 +34,7 @@
   parfums.push(...maisons);
   const trouver = id => parfums.find(p => p.id === id);
   const V = D.vente || {}, CMD = V.commandeEnLigne !== false, PRIX = V.afficherPrix !== false;
+  const QMAX = D.quantiteMax || 99, nombre = n => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
   const prixMin = Math.min(...D.formats.map(f => f.prix));
 
   /* ---------- Liens WhatsApp ---------- */
@@ -245,16 +246,29 @@
         ${p.description ? `<p>${esc(p.description)}</p>` : ""}
         ${uni.length ? `<p class="uni"><strong>Univers olfactif</strong> ${esc(uni.join(" • "))}</p>` : ""}
         <fieldset><legend>${CMD ? "Choisissez votre format" : PRIX ? "Prix selon le format" : "Formats disponibles"}</legend><div class="formats">${D.formats.map(f => `<label><input type="radio" name="format" value="${f.ml}" ${f === depart ? "checked" : ""}><span>${f.ml} ml</span></label>`).join("")}</div></fieldset>
+        ${CMD ? `<div class="quantite"><label for="f-qte">Quantité</label><div class="pas-qte"><button type="button" data-qte="-1" aria-label="Diminuer la quantité">−</button><input id="f-qte" type="number" inputmode="numeric" min="1" max="${QMAX}" step="1" value="1"><button type="button" data-qte="1" aria-label="Augmenter la quantité">+</button></div>${PRIX ? `<span class="unite" data-unite></span>` : ""}</div>` : ""}
         <div class="achat">${PRIX ? `<p class="somme" aria-live="polite"><span data-prix></span> <small>DH</small></p>` : ""}${CMD ? `<a class="btn" data-commander ${ext}>Commander</a>` : `<p class="conseil">${esc(V.message)}</p>`}</div></div></div>`;
+    const qte = $("#f-qte", fiche);
+    const lireQte = () => qte ? Math.min(QMAX, Math.max(1, Math.floor(+qte.value) || 1)) : 1;
     const maj = () => {
       const f = D.formats.find(x => x.ml === +fiche.querySelector("input:checked").value);
-      if (PRIX) $("[data-prix]", fiche).textContent = f.prix;
+      const q = lireQte(), total = nombre(f.prix * q);
+      if (PRIX) $("[data-prix]", fiche).textContent = total;
+      if (qte) {
+        $('[data-qte="-1"]', fiche).disabled = q <= 1; $('[data-qte="1"]', fiche).disabled = q >= QMAX;
+        if (PRIX) $("[data-unite]", fiche).textContent = q > 1 ? `${q} × ${f.prix} DH` : "";
+      }
       $$("[data-ml]", fiche).forEach(x => x.textContent = f.ml);
       const a = $("[data-commander]", fiche); if (!a) return;
-      a.href = wa(remplir(D.messages.parfum, { parfum: nomComplet(p), format: f.ml, prix: f.prix }));
-      a.setAttribute("aria-label", `Commander ${p.nom}, ${f.ml} ml, ${f.prix} DH sur WhatsApp`);
+      a.href = wa(remplir(D.messages.parfum, { parfum: nomComplet(p), format: f.ml, prix: f.prix, quantite: q, total }));
+      a.setAttribute("aria-label", `Commander ${q} × ${p.nom}, ${f.ml} ml, ${total} DH sur WhatsApp`);
     };
     $(".formats", fiche).addEventListener("change", maj); maj();
+    if (qte) {
+      qte.addEventListener("input", maj);
+      qte.addEventListener("change", () => { qte.value = lireQte(); maj(); });
+      $$("[data-qte]", fiche).forEach(b => b.addEventListener("click", () => { qte.value = Math.min(QMAX, Math.max(1, lireQte() + +b.dataset.qte)); maj(); }));
+    }
     fiche.showModal(); fiche.scrollTop = 0; $("#f-nom", fiche).focus({ preventScroll: true });
     document.body.classList.add("fige");
     history.replaceState(null, "", "#parfum-" + id);

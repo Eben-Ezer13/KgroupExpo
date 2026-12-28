@@ -38,6 +38,7 @@ window.KGROUP = {
     { ml: 100, prix: 150 }
   ],
   formatParDefaut: 50,
+  quantiteMax: 99,                                  // quantité maximale par commande
 
   /* ---------- LIENS ---------- */
   liens: {
@@ -50,9 +51,9 @@ window.KGROUP = {
   },
 
   /* ---------- MESSAGES WHATSAPP PRÉREMPLIS ----------
-     {parfum}, {format}, {prix} et {offre} sont remplacés automatiquement. */
+     {parfum}, {format}, {prix} (à l’unité), {quantite}, {total} et {offre} sont remplacés automatiquement. */
   messages: {
-    parfum: "Bonjour KGROUP PARFUMERY, je souhaite commander :\n• Parfum : {parfum}\n• Format : {format} ml\n• Prix : {prix} DH",
+    parfum: "Bonjour KGROUP PARFUMERY, je souhaite commander :\n• Parfum : {parfum}\n• Format : {format} ml\n• Quantité : {quantite}\n• Prix unitaire : {prix} DH\n• Total : {total} DH",
     offre: "Bonjour KGROUP PARFUMERY, je souhaite commander la Promo Zawadi :\n• {offre}\n• Prix : {prix} DH",
     general: "Bonjour KGROUP PARFUMERY, je souhaite commander un parfum."
   },
