@@ -51,9 +51,12 @@ window.KGROUP = {
   },
 
   /* ---------- MESSAGES WHATSAPP PRÉREMPLIS ----------
-     {parfum}, {format}, {prix} (à l’unité), {quantite}, {total} et {offre} sont remplacés automatiquement. */
+     {parfum}, {format}, {prix} (à l’unité), {quantite}, {total}, {offre}, {lignes}, {numero} et {sousTotal}
+     sont remplacés automatiquement. « panier » contient une « lignePanier » par parfum choisi. */
   messages: {
     parfum: "Bonjour KGROUP PARFUMERY, je souhaite commander :\n• Parfum : {parfum}\n• Format : {format} ml\n• Quantité : {quantite}\n• Prix unitaire : {prix} DH\n• Total : {total} DH",
+    panier: "Bonjour KGROUP PARFUMERY, je souhaite commander :\n\n{lignes}\n\nTotal : {total} DH",
+    lignePanier: "{numero}. {parfum}\n{format} ml, {quantite} × {prix} DH = {sousTotal} DH",
     offre: "Bonjour KGROUP PARFUMERY, je souhaite commander la Promo Zawadi :\n• {offre}\n• Prix : {prix} DH",
     general: "Bonjour KGROUP PARFUMERY, je souhaite commander un parfum."
   },

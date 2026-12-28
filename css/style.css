@@ -55,6 +55,8 @@ p{text-wrap:pretty}
 .entete nav a{text-decoration:none;font-size:.95rem;font-weight:300;padding:.6rem 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - .4rem)/0 1px no-repeat;transition:background-size .4s var(--douce)}
 .entete nav a:hover,.entete nav a[aria-current]{background-size:100% 1px}
 .entete .cmd{text-decoration:none;font-size:.95rem;font-weight:400;border:1px solid rgb(247 244 236/.55);padding:.55rem 1.1rem;transition:background .3s,color .3s}
+.entete .cmd .nb{display:inline-grid;place-items:center;min-width:1.45rem;height:1.45rem;padding:0 .35rem;margin-left:.55rem;background:var(--vert);color:#06180c;font-size:.85rem;font-weight:500;line-height:1}
+.entete .cmd .nb[hidden]{display:none}
 .entete .cmd:hover{background:var(--ivoire);color:var(--foret)}
 .burger{display:none;width:2.9rem;height:2.9rem;position:relative}
 .burger i{position:absolute;left:.65rem;right:.65rem;height:1px;background:currentColor;top:calc(50% - 4px);transition:transform .4s var(--douce),top .4s}
@@ -383,11 +385,37 @@ dialog::backdrop{background:rgb(8 20 12/.72)}
 .achat .somme small{font-size:.45em}
 .achat .btn{flex:1 1 9rem}
 .achat .conseil{flex:1 1 13rem;font-size:1rem;line-height:1.45}
+.direct{margin-top:-.2rem}
 .fermer{position:sticky;top:0;z-index:5;height:0;display:flex;justify-content:flex-end}
 .fermer button,.visionneuse .x{width:3.2rem;height:3.2rem;background:var(--foret);color:var(--ivoire);display:grid;place-items:center;flex:none}
 .fermer svg,.visionneuse svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.3}
 @media(min-width:800px){.fiche{max-height:94dvh}.fiche .grille-f{grid-template-columns:1fr 1.1fr}.fiche .vue{aspect-ratio:auto;min-height:38rem}.fiche .infos{padding:4rem 3rem 3rem}}
 @media(max-width:799px){.fiche{margin:auto 0 0;width:100%}.fiche .vue{aspect-ratio:1.3}.fiche .infos{padding-top:1.4rem;gap:.85rem}}
+
+/* Panier */
+.panier{width:min(100%,32rem);height:100dvh;margin:0 0 0 auto;background:var(--ivoire);color:var(--noir)}
+.panier[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:panier .5s var(--douce)}
+@keyframes panier{from{opacity:0;transform:translateX(3rem)}}
+.panier .tete{margin:0;gap:0;display:flex;align-items:center;justify-content:space-between;background:var(--foret);color:var(--ivoire);padding-left:1.6rem}
+.panier h2{font-size:2.1rem;padding:1.1rem 0;outline:0}
+.panier .x{align-self:stretch;width:4rem;display:grid;place-items:center}
+.panier .x svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.3}
+.panier .tete :focus-visible{outline-color:currentColor;outline-offset:-6px}
+.panier .choix-p{overflow:auto;overscroll-behavior:contain;padding:0 1.6rem}
+.panier li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.8rem 1rem;padding:1.3rem 0;border-bottom:1px solid rgb(15 46 27/.18)}
+.panier li:last-child{border:0}
+.panier .qui b{display:block;font:500 1.6rem/1.05 var(--titre)}
+.panier .qui span{font-size:1rem;color:#4c5a50}
+.panier .sous{font:500 1.5rem/1 var(--titre);white-space:nowrap;align-self:start;padding-top:.15rem}
+.panier .pas-qte{justify-self:start}
+.panier .suite .lien,.panier li>.lien{padding:.6rem 0;margin:0}
+.panier li>.lien{justify-self:end}
+.panier .bilan{padding:1.2rem 1.6rem calc(1rem + env(safe-area-inset-bottom));border-top:1px solid var(--foret);display:grid;gap:.9rem}
+.panier .total{display:flex;align-items:baseline;justify-content:space-between}
+.panier .total b{font:400 3rem/1 var(--titre)}
+.panier .total small{font-size:.45em}
+.panier .suite{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1.5rem}
+.panier .panier-vide{padding:2.2rem 1.6rem;display:grid;gap:1.6rem;justify-items:start;align-content:start}
 
 /* Visionneuse */
 .visionneuse{width:100vw;height:100dvh;background:#0b130d;color:var(--ivoire)}

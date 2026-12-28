@@ -100,7 +100,7 @@
   $("#entete").innerHTML = `
     <a class="marque" href="#accueil"><img src="${esc(D.marque.logo)}" alt="" width="50" height="50"><span>${esc(D.marque.nom)}</span></a>
     <nav id="menu" aria-label="Menu principal"><ul>${D.menu.map(m => `<li><a href="${esc(m.cible)}">${esc(m.texte)}</a></li>`).join("")}</ul></nav>
-    ${CMD ? `<a class="cmd" href="#commander">Commander</a>` : ""}
+    ${CMD ? `<button type="button" class="cmd" data-panier aria-haspopup="dialog">Panier<span class="nb" data-nb hidden></span></button>` : ""}
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><i></i><i></i></button>`;
 
   const [s1, s2] = D.marque.slogan.split(/,\s*/);
@@ -247,7 +247,7 @@
         ${uni.length ? `<p class="uni"><strong>Univers olfactif</strong> ${esc(uni.join(" • "))}</p>` : ""}
         <fieldset><legend>${CMD ? "Choisissez votre format" : PRIX ? "Prix selon le format" : "Formats disponibles"}</legend><div class="formats">${D.formats.map(f => `<label><input type="radio" name="format" value="${f.ml}" ${f === depart ? "checked" : ""}><span>${f.ml} ml</span></label>`).join("")}</div></fieldset>
         ${CMD ? `<div class="quantite"><label for="f-qte">Quantité</label><div class="pas-qte"><button type="button" data-qte="-1" aria-label="Diminuer la quantité">−</button><input id="f-qte" type="number" inputmode="numeric" min="1" max="${QMAX}" step="1" value="1"><button type="button" data-qte="1" aria-label="Augmenter la quantité">+</button></div>${PRIX ? `<span class="unite" data-unite></span>` : ""}</div>` : ""}
-        <div class="achat">${PRIX ? `<p class="somme" aria-live="polite"><span data-prix></span> <small>DH</small></p>` : ""}${CMD ? `<a class="btn" data-commander ${ext}>Commander</a>` : `<p class="conseil">${esc(V.message)}</p>`}</div></div></div>`;
+        <div class="achat">${PRIX ? `<p class="somme" aria-live="polite"><span data-prix></span> <small>DH</small></p>` : ""}${CMD ? `<button type="button" class="btn" data-ajouter>Ajouter au panier</button>` : `<p class="conseil">${esc(V.message)}</p>`}</div>${CMD ? `<p class="direct"><a class="lien" data-commander ${ext}>Commander uniquement ce parfum</a></p>` : ""}</div></div>`;
     const qte = $("#f-qte", fiche);
     const lireQte = () => qte ? Math.min(QMAX, Math.max(1, Math.floor(+qte.value) || 1)) : 1;
     const maj = () => {
@@ -265,6 +265,10 @@
     };
     $(".formats", fiche).addEventListener("change", maj); maj();
     if (qte) {
+      $("[data-ajouter]", fiche).addEventListener("click", () => {
+        ajouter(p.id, +fiche.querySelector("input:checked").value, lireQte());
+        fiche.close(); ouvrirPanier();
+      });
       qte.addEventListener("input", maj);
       qte.addEventListener("change", () => { qte.value = lireQte(); maj(); });
       $$("[data-qte]", fiche).forEach(b => b.addEventListener("click", () => { qte.value = Math.min(QMAX, Math.max(1, lireQte() + +b.dataset.qte)); maj(); }));
@@ -274,11 +278,93 @@
     history.replaceState(null, "", "#parfum-" + id);
   }
   document.addEventListener("click", e => {
+    if (e.target.closest("[data-panier]")) return ouvrirPanier();
     const f = e.target.closest("[data-fiche]"); if (f) return ouvrirFiche(f.dataset.fiche);
     const a = e.target.closest("[data-affiche]"); if (a) return ouvrirAffiche(+a.dataset.affiche);
-    if (e.target.closest("[data-fermer]") || e.target === fiche) e.target.closest("dialog").close();
+    if (e.target.closest("[data-fermer]") || e.target === fiche || e.target === panier) e.target.closest("dialog").close();
   });
-  fiche.addEventListener("close", () => { document.body.classList.remove("fige"); history.replaceState(null, "", location.pathname + location.search); });
+  const liberer = () => document.body.classList.toggle("fige", !!$("dialog[open]"));
+  fiche.addEventListener("close", () => { liberer(); history.replaceState(null, "", location.pathname + location.search); });
+
+  /* ---------- Panier : gardé sur l'appareil, prix toujours relus dans site-data.js ---------- */
+  const panier = $("#panier"), CLE = "kgroup-panier";
+  const formatDe = ml => D.formats.find(f => f.ml === ml);
+  const borne = n => Math.min(QMAX, Math.max(1, Math.floor(+n) || 1));
+  function lirePanier() {
+    try {
+      const l = JSON.parse(localStorage.getItem(CLE));
+      return Array.isArray(l) ? l.filter(x => x && trouver(x.id) && formatDe(x.ml)).map(x => ({ id: x.id, ml: x.ml, q: borne(x.q) })) : [];
+    } catch { return []; }
+  }
+  let lignes = CMD ? lirePanier() : [];
+  const sousTotal = l => formatDe(l.ml).prix * l.q;
+  const totalPanier = () => lignes.reduce((s, l) => s + sousTotal(l), 0);
+  function ajouter(id, ml, q) {
+    const l = lignes.find(x => x.id === id && x.ml === ml);
+    if (l) l.q = borne(l.q + q); else lignes.push({ id, ml, q });
+    noter();
+  }
+  function noter() {
+    try { localStorage.setItem(CLE, JSON.stringify(lignes)); } catch {}
+    compter();
+  }
+  function compter() {
+    const n = lignes.reduce((s, l) => s + l.q, 0), nb = $("[data-nb]"); if (!nb) return;
+    nb.hidden = !n; nb.textContent = n;
+    nb.parentElement.setAttribute("aria-label", n ? `Panier, ${n} article${n > 1 ? "s" : ""}` : "Panier vide");
+  }
+  // Met à jour les montants sans reconstruire la liste : le champ en cours garde le curseur.
+  function chiffrer() {
+    $$("[data-ligne]", panier).forEach((li, i) => {
+      const l = lignes[i];
+      $('[data-pas-panier="-1"]', li).disabled = l.q <= 1; $('[data-pas-panier="1"]', li).disabled = l.q >= QMAX;
+      if (PRIX) $("[data-sous]", li).textContent = nombre(sousTotal(l)) + " DH";
+    });
+    if (PRIX) $("[data-total]", panier).textContent = nombre(totalPanier());
+    $("[data-envoyer]", panier).href = wa(remplir(D.messages.panier, {
+      total: nombre(totalPanier()),
+      lignes: lignes.map((l, i) => remplir(D.messages.lignePanier, { numero: i + 1, parfum: nomComplet(trouver(l.id)), format: l.ml, quantite: l.q, prix: formatDe(l.ml).prix, sousTotal: nombre(sousTotal(l)) })).join("\n\n")
+    }));
+  }
+  function peindrePanier() {
+    const tete = `<div class="tete"><h2 id="t-panier" tabindex="-1">Votre panier</h2><button type="button" class="x" data-fermer aria-label="Fermer le panier">${croix}</button></div>`;
+    if (!lignes.length) {
+      panier.innerHTML = tete + `<div class="panier-vide"><p>Votre panier est vide. Choisissez un parfum, un format et une quantité pour commencer.</p><a class="btn" href="#creations" data-fermer>${esc(B.accueil.bouton1.texte)}</a></div>`;
+      return;
+    }
+    panier.innerHTML = tete + `<ul class="choix-p">${lignes.map(l => {
+      const p = trouver(l.id), nom = esc(p.nom);
+      return `<li data-ligne><div class="qui"><b>${nom}</b><span>${esc([p.ton === "maison" ? p.maison : p.origine, l.ml + " ml"].filter(Boolean).join(", "))}</span></div>
+        ${PRIX ? '<p class="sous" data-sous></p>' : ""}
+        <div class="pas-qte"><button type="button" data-pas-panier="-1" aria-label="Diminuer la quantité de ${nom}">−</button><input type="number" inputmode="numeric" min="1" max="${QMAX}" step="1" value="${l.q}" aria-label="Quantité de ${nom}, ${l.ml} ml"><button type="button" data-pas-panier="1" aria-label="Augmenter la quantité de ${nom}">+</button></div>
+        <button type="button" class="lien" data-retirer aria-label="Retirer ${nom}, ${l.ml} ml">Retirer</button></li>`; }).join("")}</ul>
+      <div class="bilan">${PRIX ? '<p class="total" aria-live="polite"><span>Total</span><b><span data-total></span> <small>DH</small></b></p>' : ""}
+        <a class="btn" data-envoyer ${ext}>Commander sur WhatsApp</a>
+        <div class="suite"><button type="button" class="lien" data-fermer>Ajouter un autre parfum</button><button type="button" class="lien" data-vider>Vider le panier</button></div></div>`;
+    chiffrer();
+  }
+  function ouvrirPanier() {
+    menu(false); peindrePanier();
+    if (!panier.open) panier.showModal();
+    document.body.classList.add("fige"); $("#t-panier").focus({ preventScroll: true });
+  }
+  const rang = el => $$("[data-ligne]", panier).indexOf(el.closest("[data-ligne]"));
+  panier.addEventListener("click", e => {
+    const b = e.target.closest("[data-pas-panier]");
+    if (b) {
+      const l = lignes[rang(b)]; l.q = borne(l.q + +b.dataset.pasPanier);
+      $("input", b.parentElement).value = l.q; noter(); chiffrer();
+    } else if (e.target.closest("[data-retirer]")) {
+      lignes.splice(rang(e.target), 1); noter(); peindrePanier(); $("#t-panier").focus({ preventScroll: true });
+    } else if (e.target.closest("[data-vider]")) {
+      lignes = []; noter(); peindrePanier(); $("#t-panier").focus({ preventScroll: true });
+    }
+  });
+  panier.addEventListener("input", e => { lignes[rang(e.target)].q = borne(e.target.value); noter(); chiffrer(); });
+  panier.addEventListener("change", e => { e.target.value = lignes[rang(e.target)].q; });
+  panier.addEventListener("close", liberer);
+  addEventListener("storage", e => { if (CMD && e.key === CLE) { lignes = lirePanier(); compter(); if (panier.open) peindrePanier(); } });
+  compter();
 
   /* ---------- Visionneuse ---------- */
   const vis = $("#visionneuse"); let courant = 0;
