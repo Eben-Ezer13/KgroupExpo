@@ -1,0 +1,20 @@
+KGROUP PARFUMERY : site web
+
+OUVRIR       Double-cliquez sur index.html.
+MODIFIER     Tout est dans data/site-data.js : prix, liens, parfums, bannières, affiches, promotion.
+AFFICHES     Déposez l'image dans /affiches, puis ajoutez une ligne dans « actualites ».
+PHOTOS       Déposez l'image dans /images (format portrait 3:4), puis ajoutez  image: "images/nom.webp"  au parfum.
+             Sans photo, le site compose une étiquette KGROUP.
+VIDÉOS       /videos contient une version ordinateur (paysage) et une version « -mobile » (portrait, légère).
+             Gardez les mêmes noms de fichiers pour les remplacer, ou changez le chemin dans « bannieres ».
+PROMOTION    Le bloc disparaît tout seul après la date « fin ».
+METTRE EN LIGNE  Envoyez le contenu de ce dossier tel quel (Vercel, Netlify ou tout hébergeur). Aucune installation.
+DÉCORS       « fond » est la photo d'ambiance placée derrière l'étiquette d'un parfum sans photo, ou derrière un nom.
+
+PHOTOS D'AMBIANCE (Pexels, licence gratuite, usage commercial permis, crédit facultatif)
+Page de chaque photo : https://www.pexels.com/photo/ suivi du numéro.
+Films : 11383178, 7232404, 6719771, 30710172, 13029700, 36139778, 15404533, 36672008, 14381803, 11163075, 30705538, 7430696, 17860048
+Décors et bannières : 36299709, 11387356, 3408552, 33282227, 33627196, 7562474, 28829634, 23914572, 4938321, 36685898, 5444426, 5333516, 8450212, 8450107, 998635
+
+VENTE        Le site est en mode catalogue. Dans data/site-data.js, rubrique « vente » :
+             commandeEnLigne: true  remet les boutons de commande WhatsApp ; afficherPrix: false  masque les prix et la promotion.
