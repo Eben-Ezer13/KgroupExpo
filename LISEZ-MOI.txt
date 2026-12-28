@@ -18,3 +18,6 @@ Décors et bannières : 36299709, 11387356, 3408552, 33282227, 33627196, 7562474
 
 VENTE        Le site est en mode catalogue. Dans data/site-data.js, rubrique « vente » :
              commandeEnLigne: true  remet les boutons de commande WhatsApp ; afficherPrix: false  masque les prix et la promotion.
+
+PARTAGE      Image affichée quand on partage le lien : images/partage-kgroup.jpg (1200 x 630).
+             Si l’adresse du site change, la remplacer dans le haut de index.html.
