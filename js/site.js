@@ -198,7 +198,7 @@
 
   /* ---------- Actualités ---------- */
   const A = D.actualites.affiches, cols = [];
-  A.forEach((a, i) => (cols[Math.floor(i / Math.ceil(A.length / 4))] ??= []).push([a, i]));
+  A.forEach((a, i) => (cols[Math.floor(i * Math.min(4, A.length) / A.length)] ??= []).push([a, i]));
   $("#actualites").innerHTML = `<h2 id="t-actualites" class="rev">${esc(D.actualites.titre)}</h2><div class="murs">${cols.map(c => `<div class="col">${c.map(([a, i]) => `
     <button type="button" class="affiche" data-affiche="${i}" aria-haspopup="dialog"><span class="cadre" style="--r:${a.ratio || 0.8};display:block"><img src="${esc(a.vignette || a.image)}" alt="" loading="lazy" decoding="async">
     ${a.video ? '<span class="lire"><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg>Voir le film</span>' : ""}</span><b>${esc(a.titre)}</b><span class="leg">${esc(a.texte)}</span></button>`).join("")}</div>`).join("")}</div>`;

@@ -25,7 +25,7 @@ window.KGROUP = {
                        true  = les boutons « Commander » sur WhatsApp reviennent partout.
      afficherPrix    : false = les prix et la promotion disparaissent du site. */
   vente: {
-    commandeEnLigne: false,
+    commandeEnLigne: true,
     afficherPrix: true,
     message: "Pour commander, adressez-vous à votre commercial KGROUP PARFUMERY."
   },
@@ -332,6 +332,7 @@ window.KGROUP = {
   actualites: {
     titre: "Nos activités et actualités",
     affiches: [
+      { titre: "On arrive chez vous", texte: "Harmattan et Djembe en route pour Fès", image: "affiches/fes.webp", vignette: "affiches/fes-640.webp", ratio: 0.565 },
       { titre: "Promo Zawadi", texte: "Du 20 décembre 2026 au 3 janvier 2027", video: "videos/promo-zawadi.mp4", image: "videos/promo-zawadi.webp", ratio: 0.562 },
       { titre: "Rooted, not replaceable", texte: "Baobab Noir, le parfum des hommes qu’on écoute", image: "affiches/baobab-noir.webp", vignette: "affiches/baobab-noir-640.webp", ratio: 0.8 },
       { titre: "We’re hiring", texte: "Recrutement de commerciaux et commerciales dans huit villes", image: "affiches/recrutement.webp", vignette: "affiches/recrutement-640.webp", ratio: 0.8 },
