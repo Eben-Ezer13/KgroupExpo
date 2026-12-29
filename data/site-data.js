@@ -56,7 +56,7 @@ window.KGROUP = {
     { nom: "El’naël Joas Minko", whatsapp: "212645907115", villes: ["Rabat", "Salé"] },
     { nom: "Fariha",             whatsapp: "212678938801", villes: ["Mohammedia"] },
     { nom: "Cédric",             whatsapp: "212619173574", villes: ["Fès"] },
-    { nom: "Ketsia",             whatsapp: "212604306553", villes: ["Fès"] },
+    { nom: "Mélie",              whatsapp: "242069457365", villes: ["Fès"] },
     { nom: "Zarra",              whatsapp: "212691454005", villes: ["Fès"] },
     { nom: "David Succès",       whatsapp: "212651784035", villes: ["Agadir"] },
     { nom: "Minah",              whatsapp: "243971579128", villes: ["Agadir"] }
