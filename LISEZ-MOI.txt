@@ -22,5 +22,8 @@ VENTE        La commande WhatsApp est active. Dans data/site-data.js, rubrique �
 PARTAGE      Image affichée quand on partage le lien : images/partage-kgroup.jpg (1200 x 630).
              Si l’adresse du site change, la remplacer dans le haut de index.html.
 
+COMMERCIAUX  Rubrique « equipe » dans data/site-data.js : nom, numéro WhatsApp et villes de chacun.
+             Le client choisit sa ville, puis la personne qui reçoit sa commande.
+
 PANIER       Le panier du client reste sur son appareil. Textes envoyés sur WhatsApp : « messages » dans data/site-data.js.
              quantiteMax fixe la quantité maximale par parfum.

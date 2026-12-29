@@ -41,6 +41,8 @@
   const wa = msg => `https://wa.me/${D.liens.whatsapp}?text=${encodeURIComponent(msg)}`;
   const remplir = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
   const ext = 'target="_blank" rel="noopener"';
+  const EQUIPE = (D.equipe || []).filter(c => c && c.nom && c.whatsapp && (c.villes || []).length);
+  const choix = EQUIPE.length ? "data-choix" : ""; // ces liens passent par le choix de la ville
   const nomComplet = p => p.nom + (p.ton === "maison" ? (p.maison ? ` (${p.maison})` : "") : ` (${p.origine})`);
 
   /* ---------- Étiquette : visuel composé quand il n'y a pas de photo ---------- */
@@ -108,7 +110,7 @@
     <p class="senteur">${esc(D.marque.signature)}</p>
     <div class="dedans"><h1 aria-label="${esc(D.marque.slogan)}"><span aria-hidden="true"><i style="font-style:normal">${esc(s1)}${s2 ? "," : ""}</i></span>${s2 ? `<span aria-hidden="true"><em>${esc(s2)}</em></span>` : ""}</h1>
       <div class="actions"><a class="btn" href="${esc(B.accueil.bouton1.lien)}">${esc(B.accueil.bouton1.texte)}</a>
-      ${CMD ? `<a class="btn btn--voile" href="${wa(D.messages.general)}" ${ext}>${esc(B.accueil.bouton2.texte)}</a>` : `<a class="btn btn--voile" href="${esc(B.accueil.boutonCatalogue.lien)}">${esc(B.accueil.boutonCatalogue.texte)}</a>`}</div></div>${boutonPause(B.accueil)}`;
+      ${CMD ? `<a class="btn btn--voile" href="${wa(D.messages.general)}" ${choix} ${ext}>${esc(B.accueil.bouton2.texte)}</a>` : `<a class="btn btn--voile" href="${esc(B.accueil.boutonCatalogue.lien)}">${esc(B.accueil.boutonCatalogue.texte)}</a>`}</div></div>${boutonPause(B.accueil)}`;
 
   const U = D.univers;
   $("#univers").innerHTML = `<div class="film"><div class="fixe">${media(B.univers, { parallaxe: false })}${boutonPause(B.univers)}</div>
@@ -152,7 +154,7 @@
   const promoActive = P && PRIX && iso >= P.debut && iso <= P.fin;
   const promo = !promoActive ? "" : `<div class="promo rev"><div><h3>${esc(P.titre)}</h3><p class="dates">${esc(P.dates)}</p></div>
     <div class="offres">${P.offres.map(o => `<div class="offre"><p class="somme">${o.prix}<small>DH</small></p><ul>${o.lignes.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
-      ${CMD ? `<a class="btn btn--clair" href="${wa(remplir(D.messages.offre, { offre: o.lignes.join(" + "), prix: o.prix }))}" ${ext} aria-label="Commander l’offre à ${o.prix} DH sur WhatsApp">Commander</a>` : ""}</div>`).join("")}</div></div>`;
+      ${CMD ? `<a class="btn btn--clair" href="${wa(remplir(D.messages.offre, { offre: o.lignes.join(" + "), prix: o.prix }))}" ${choix} data-recap="Promo Zawadi, ${o.prix} DH" ${ext} aria-label="Commander l’offre à ${o.prix} DH sur WhatsApp">Commander</a>` : ""}</div>`).join("")}</div></div>`;
   $("#zawadi").innerHTML = banniere(B.zawadi, "t-zawadi") + `<div class="saison" id="zawadi-parfums">${saison(D.collections.zawadi)}${promo}</div>`;
 
   /* ---------- Parfums de maisons ---------- */
@@ -219,7 +221,7 @@
   const K = D.commander, E = D.engagements;
   if (!CMD) $("#commander").setAttribute("aria-labelledby", "t-engage");
   $("#commander").innerHTML = `${!CMD ? "" : `<div class="deux"><div class="colle"><h2 id="t-commander" class="rev">${esc(K.titre)}</h2><p class="corps">${esc(K.texte)}</p>
-      <a class="btn" href="${wa(D.messages.general)}" ${ext}>Commander sur WhatsApp</a></div>
+      <a class="btn" href="${wa(D.messages.general)}" ${choix} ${ext}>Commander sur WhatsApp</a></div>
       <ol class="etapes">${K.etapes.map(e => `<li><h3>${esc(e.nom)}</h3><p>${esc(e.texte)}</p></li>`).join("")}</ol></div>`}
     <div class="engage"><figure class="rev"><img src="${esc(E.image)}" alt="${esc(E.imageTexte || "")}" loading="lazy"></figure><div><h2 id="t-engage" class="rev">${esc(E.titre)}</h2><p style="margin-top:1rem">${esc(E.texte)}</p>
       <dl>${E.liste.map(e => `<div><dt>${esc(e.nom)}</dt><dd>${esc(e.texte)}</dd></div>`).join("")}</dl><p class="fin">${esc(E.conclusion)}</p></div></div>`;
@@ -247,7 +249,7 @@
         ${uni.length ? `<p class="uni"><strong>Univers olfactif</strong> ${esc(uni.join(" • "))}</p>` : ""}
         <fieldset><legend>${CMD ? "Choisissez votre format" : PRIX ? "Prix selon le format" : "Formats disponibles"}</legend><div class="formats">${D.formats.map(f => `<label><input type="radio" name="format" value="${f.ml}" ${f === depart ? "checked" : ""}><span>${f.ml} ml</span></label>`).join("")}</div></fieldset>
         ${CMD ? `<div class="quantite"><label for="f-qte">Quantité</label><div class="pas-qte"><button type="button" data-qte="-1" aria-label="Diminuer la quantité">−</button><input id="f-qte" type="number" inputmode="numeric" min="1" max="${QMAX}" step="1" value="1"><button type="button" data-qte="1" aria-label="Augmenter la quantité">+</button></div>${PRIX ? `<span class="unite" data-unite></span>` : ""}</div>` : ""}
-        <div class="achat">${PRIX ? `<p class="somme" aria-live="polite"><span data-prix></span> <small>DH</small></p>` : ""}${CMD ? `<button type="button" class="btn" data-ajouter>Ajouter au panier</button>` : `<p class="conseil">${esc(V.message)}</p>`}</div>${CMD ? `<p class="direct"><a class="lien" data-commander ${ext}>Commander uniquement ce parfum</a></p>` : ""}</div></div>`;
+        <div class="achat">${PRIX ? `<p class="somme" aria-live="polite"><span data-prix></span> <small>DH</small></p>` : ""}${CMD ? `<button type="button" class="btn" data-ajouter>Ajouter au panier</button>` : `<p class="conseil">${esc(V.message)}</p>`}</div>${CMD ? `<p class="direct"><a class="lien" data-commander ${choix} ${ext}>Commander uniquement ce parfum</a></p>` : ""}</div></div>`;
     const qte = $("#f-qte", fiche);
     const lireQte = () => qte ? Math.min(QMAX, Math.max(1, Math.floor(+qte.value) || 1)) : 1;
     const maj = () => {
@@ -261,6 +263,7 @@
       $$("[data-ml]", fiche).forEach(x => x.textContent = f.ml);
       const a = $("[data-commander]", fiche); if (!a) return;
       a.href = wa(remplir(D.messages.parfum, { parfum: nomComplet(p), format: f.ml, prix: f.prix, quantite: q, total }));
+      a.dataset.recap = `${q} × ${p.nom}, ${f.ml} ml${PRIX ? `, ${total} DH` : ""}`;
       a.setAttribute("aria-label", `Commander ${q} × ${p.nom}, ${f.ml} ml, ${total} DH sur WhatsApp`);
     };
     $(".formats", fiche).addEventListener("change", maj); maj();
@@ -281,7 +284,7 @@
     if (e.target.closest("[data-panier]")) return ouvrirPanier();
     const f = e.target.closest("[data-fiche]"); if (f) return ouvrirFiche(f.dataset.fiche);
     const a = e.target.closest("[data-affiche]"); if (a) return ouvrirAffiche(+a.dataset.affiche);
-    if (e.target.closest("[data-fermer]") || e.target === fiche || e.target === panier) e.target.closest("dialog").close();
+    if (e.target.closest("[data-fermer]") || e.target === fiche || e.target === panier || e.target === contacts) e.target.closest("dialog").close();
   });
   const liberer = () => document.body.classList.toggle("fige", !!$("dialog[open]"));
   fiche.addEventListener("close", () => { liberer(); history.replaceState(null, "", location.pathname + location.search); });
@@ -321,6 +324,8 @@
       if (PRIX) $("[data-sous]", li).textContent = nombre(sousTotal(l)) + " DH";
     });
     if (PRIX) $("[data-total]", panier).textContent = nombre(totalPanier());
+    const n = lignes.reduce((s, l) => s + l.q, 0);
+    $("[data-envoyer]", panier).dataset.recap = `${n} article${n > 1 ? "s" : ""}${PRIX ? `, ${nombre(totalPanier())} DH` : ""}`;
     $("[data-envoyer]", panier).href = wa(remplir(D.messages.panier, {
       total: nombre(totalPanier()),
       lignes: lignes.map((l, i) => remplir(D.messages.lignePanier, { numero: i + 1, parfum: nomComplet(trouver(l.id)), format: l.ml, quantite: l.q, prix: formatDe(l.ml).prix, sousTotal: nombre(sousTotal(l)) })).join("\n\n")
@@ -339,7 +344,7 @@
         <div class="pas-qte"><button type="button" data-pas-panier="-1" aria-label="Diminuer la quantité de ${nom}">−</button><input type="number" inputmode="numeric" min="1" max="${QMAX}" step="1" value="${l.q}" aria-label="Quantité de ${nom}, ${l.ml} ml"><button type="button" data-pas-panier="1" aria-label="Augmenter la quantité de ${nom}">+</button></div>
         <button type="button" class="lien" data-retirer aria-label="Retirer ${nom}, ${l.ml} ml">Retirer</button></li>`; }).join("")}</ul>
       <div class="bilan">${PRIX ? '<p class="total" aria-live="polite"><span>Total</span><b><span data-total></span> <small>DH</small></b></p>' : ""}
-        <a class="btn" data-envoyer ${ext}>Commander sur WhatsApp</a>
+        <a class="btn" data-envoyer ${choix} ${ext}>Commander sur WhatsApp</a>
         <div class="suite"><button type="button" class="lien" data-fermer>Ajouter un autre parfum</button><button type="button" class="lien" data-vider>Vider le panier</button></div></div>`;
     chiffrer();
   }
@@ -365,6 +370,56 @@
   panier.addEventListener("close", liberer);
   addEventListener("storage", e => { if (CMD && e.key === CLE) { lignes = lirePanier(); compter(); if (panier.open) peindrePanier(); } });
   compter();
+
+  /* ---------- Ville puis commercial, avant l'envoi sur WhatsApp ---------- */
+  const contacts = $("#contacts"), CLE_VILLE = "kgroup-ville", AUTRE = "Autre ville";
+  const VILLES = [...new Set(EQUIPE.flatMap(c => c.villes))];
+  const equipe = EQUIPE.map(c => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const lisible = n => /^212\d{9}$/.test(n) ? n.replace(/^212(\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, "+212 $1 $2 $3 $4 $5") : "+" + n.replace(/(\d{3})(?=\d)/g, "$1 ");
+  const fleche = '<svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5"/></svg>';
+  const deVille = v => v === AUTRE ? [{ nom: D.marque.nom, whatsapp: D.liens.whatsapp }] : equipe.filter(c => c.villes.includes(v));
+  let commande = "";
+  function messagePour(c, ville) {
+    const m = c.villes ? commande.replace("Bonjour " + D.marque.nom, `Bonjour ${c.nom} (${D.marque.nom})`) : commande;
+    return `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(ville === AUTRE ? m : m + "\n\nVille : " + ville)}`;
+  }
+  function peindreVille(ville) {
+    const l = deVille(ville), seul = l.length === 1;
+    contacts.classList.add("choisie");
+    $$("[data-ville]", contacts).forEach(b => b.setAttribute("aria-pressed", b.dataset.ville === ville));
+    $(".gens", contacts).innerHTML = `<button type="button" class="lien retour" data-retour>Changer de ville</button>
+      <h3 tabindex="-1">${esc(ville)}</h3>
+      <p>${ville === AUTRE ? "Votre commande sera prise en charge directement par notre équipe." : seul ? "Votre contact pour cette commande." : "Choisissez la personne à qui confier votre commande."}</p>
+      <ul>${l.map((c, i) => `<li style="--i:${i}"><a href="${esc(messagePour(c, ville))}" ${ext} aria-label="Envoyer la commande à ${esc(c.nom)} sur WhatsApp, ${lisible(c.whatsapp)}">
+        <span class="sceau" aria-hidden="true">${c.villes ? esc(c.nom[0]) : mono}</span><span class="qui"><b>${esc(c.nom)}</b><span>${lisible(c.whatsapp)}</span></span><span class="aller">Envoyer ${fleche}</span></a></li>`).join("")}</ul>`;
+  }
+  function ouvrirContacts(lien) {
+    commande = new URL(lien.href).searchParams.get("text");
+    let ville = null; try { ville = localStorage.getItem(CLE_VILLE); } catch {}
+    contacts.classList.remove("choisie");
+    contacts.innerHTML = `<button type="button" class="x" data-fermer aria-label="Fermer">${croix}</button>
+      <div class="villes"><img src="${esc(D.contact.imageMobile || D.contact.image)}" alt="" decoding="async">
+        <div class="haut"><h2 id="t-villes" tabindex="-1">Où êtes-vous&nbsp;?</h2>${lien.dataset.recap ? `<p>${esc(lien.dataset.recap)}</p>` : ""}</div>
+        <ul>${[...VILLES, AUTRE].map((v, i) => `<li style="--i:${i}"><button type="button" data-ville="${esc(v)}" aria-pressed="false"><span>${esc(v)}</span>${fleche}</button></li>`).join("")}</ul></div>
+      <div class="gens" aria-live="polite"><div class="attente">${mono}<p>Choisissez votre ville pour voir vos contacts KGROUP.</p></div></div>`;
+    if (VILLES.includes(ville) || ville === AUTRE) peindreVille(ville);
+    contacts.showModal(); document.body.classList.add("fige");
+    ($(".gens h3", contacts) || $("#t-villes")).focus({ preventScroll: true });
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[data-choix]"); if (!a) return;
+    e.preventDefault(); ouvrirContacts(a);
+  });
+  contacts.addEventListener("click", e => {
+    const b = e.target.closest("[data-ville]");
+    if (b) {
+      try { localStorage.setItem(CLE_VILLE, b.dataset.ville); } catch {}
+      peindreVille(b.dataset.ville); $(".gens", contacts).scrollTop = 0; $(".gens h3", contacts).focus({ preventScroll: true });
+    } else if (e.target.closest("[data-retour]")) {
+      contacts.classList.remove("choisie"); $("#t-villes").focus({ preventScroll: true });
+    }
+  });
+  contacts.addEventListener("close", liberer);
 
   /* ---------- Visionneuse ---------- */
   const vis = $("#visionneuse"); let courant = 0;

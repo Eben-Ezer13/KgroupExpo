@@ -40,6 +40,28 @@ window.KGROUP = {
   formatParDefaut: 50,
   quantiteMax: 99,                                  // quantité maximale par commande
 
+  /* ---------- COMMERCIAUX PAR VILLE ----------
+     Au moment de commander, le client choisit sa ville puis la personne à qui écrire.
+     whatsapp : indicatif du pays puis numéro, sans + ni espace ni 0 (0612345678 devient 212612345678).
+     villes   : une ou plusieurs villes ; une nouvelle ville apparaît toute seule dans la liste.
+     L'ordre des personnes d'une ville change à chaque visite, pour que chacun ait sa chance.
+     « Autre ville » envoie la commande au numéro indiqué dans « liens ».
+     Liste vide ([]) : toutes les commandes vont directement à ce numéro. */
+  equipe: [
+    { nom: "Faïda",              whatsapp: "212689350325", villes: ["Casablanca"] },
+    { nom: "Herliche MK",        whatsapp: "212780733963", villes: ["Casablanca"] },
+    { nom: "Berma Cedric",       whatsapp: "212615586436", villes: ["Casablanca"] },
+    { nom: "Plamdji",            whatsapp: "212713643785", villes: ["Casablanca"] },
+    { nom: "Othniel",            whatsapp: "212610100904", villes: ["Rabat"] },
+    { nom: "El’naël Joas Minko", whatsapp: "212645907115", villes: ["Rabat", "Salé"] },
+    { nom: "Fariha",             whatsapp: "212678938801", villes: ["Mohammedia"] },
+    { nom: "Cédric",             whatsapp: "212619173574", villes: ["Fès"] },
+    { nom: "Ketsia",             whatsapp: "212604306553", villes: ["Fès"] },
+    { nom: "Zarra",              whatsapp: "212691454005", villes: ["Fès"] },
+    { nom: "David Succès",       whatsapp: "212651784035", villes: ["Agadir"] },
+    { nom: "Minah",              whatsapp: "243971579128", villes: ["Agadir"] }
+  ],
+
   /* ---------- LIENS ---------- */
   liens: {
     whatsapp: "212696975699",                       // numéro des commandes, sans + ni espace
