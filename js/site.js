@@ -40,12 +40,26 @@
     const l = lignesNotes(p).map(x => x[1].replace(/ \([^)]*\)/g, "").split(/,\s*/));
     return (l.length > 1 ? l.map(x => x[0]) : (l[0] || []).slice(0, 3)).map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join(", ");
   }
+  /* Moyennes sur 10 traduites en mots ; la jauge garde la valeur exacte */
+  const MOTS = { sillage: [[6, "Discret"], [7, "Modéré"], [7.8, "Présent"], [11, "Intense"]], tenue: [[6, "Légère"], [7, "Moyenne"], [7.8, "Longue"], [11, "Très longue"]] };
+  const TEMPS = { "Tête": "À la première vaporisation", "Cœur": "Quand le parfum s’installe", "Fond": "Ce qui reste sur la peau" };
+  const soude = t => esc(t).replace(/[^\s,]+-[^\s,]+/g, '<span class="soude">$&</span>'); // « ylang-ylang » reste sur une ligne
+  function jauge(titre, cle, v) {
+    const mot = MOTS[cle].find(m => v < m[0])[1], sur10 = String(v).replace(".", ",");
+    return `<div class="jauge"><dt>${titre}</dt><dd><b>${mot}</b> <span>${sur10}<small>/10</small></span><i aria-hidden="true"><i style="width:${v * 10}%"></i></i></dd></div>`;
+  }
   function profil(p) {
-    const n = lignesNotes(p), pyr = n.length > 1;
-    const infos = [["Sillage", p.sillage], ["Tenue", p.tenue], ["Concentration", p.concentration]].filter(l => l[1]);
-    const dl = l => l.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join("");
-    if (!n.length && !infos.length) return "";
-    return `<div class="profil">${pyr ? `<h3>Notes olfactives</h3>` : ""}<dl>${dl(n)}${dl(infos)}</dl>${n.length && p.ton === "maison" && D.maisons.noteFiche ? `<p class="source">${esc(D.maisons.noteFiche)}</p>` : ""}</div>`;
+    const n = lignesNotes(p), pyr = n.length > 1, a = p.avis, maison = p.ton === "maison";
+    const rang = l => l.filter(x => x[1]).map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join("");
+    const notes = pyr
+      ? `<h3>Pyramide olfactive</h3><ol class="pyramide">${n.map(([t, v]) => `<li><p class="etage">${t}<span>${TEMPS[t]}</span></p><p class="matieres">${soude(v)}</p></li>`).join("")}</ol>`
+      : n.length ? `<h3>Notes principales</h3><p class="matieres">${soude(n[0][1])}</p>`
+      : p.accords ? `<h3>${p.accords.includes(",") ? "Accords" : "Accord"}</h3><p class="matieres">${soude(p.accords)}</p>` : "";
+    const portrait = rang([["Caractère", p.caractere], ["Évoque", p.evoque], ["Saison", p.moment], ["Sillage", a ? "" : p.sillage], ["Tenue", a ? "" : p.tenue], ["Concentration", p.concentration]]);
+    const jauges = a ? `<dl class="jauges">${jauge("Sillage", "sillage", a.sillage)}${jauge("Tenue", "tenue", a.tenue)}</dl>` : "";
+    const source = [n.length && maison && D.maisons.noteFiche, a && (D.maisons.noteAvis || "").replace("{version}", a.version)].filter(Boolean).join(" ");
+    if (!notes && !portrait && !jauges) return "";
+    return `<div class="profil">${notes}${jauges}${portrait ? `<dl class="portrait">${portrait}</dl>` : ""}${source ? `<p class="source">${esc(source)}</p>` : ""}</div>`;
   }
   const trouver = id => parfums.find(p => p.id === id);
   const V = D.vente || {}, CMD = V.commandeEnLigne !== false, PRIX = V.afficherPrix !== false;
@@ -189,7 +203,7 @@
   function filtrer() {
     const mots = sansAccent(etat.q).split(/\s+/).filter(Boolean);
     const r = maisons.filter(p => (!etat.genre || p.genre === etat.genre) && (!etat.maison || p.maison === etat.maison) && (!etat.famille || p.familles.includes(etat.famille)) &&
-      mots.every(m => sansAccent([p.nom, p.maison, p.description, toutesNotes(p)].join(" ")).includes(m)));
+      mots.every(m => sansAccent([p.nom, p.maison, p.description, p.accords, toutesNotes(p)].join(" ")).includes(m)));
     const filtre = !!(mots.length || etat.genre || etat.maison || etat.famille);
     const vus = filtre || etat.tout ? r : r.slice(0, APERCU);
     $("#compte").textContent = r.length ? `${r.length} parfum${r.length > 1 ? "s" : ""}` : "";

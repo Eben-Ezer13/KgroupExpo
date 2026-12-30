@@ -32,3 +32,6 @@ NOTES        Dans la ligne d’un parfum (data/site-data.js), ajoutez si vous le
              notes: { tete: "…", coeur: "…", fond: "…" }  ou  notes: { principales: "…" }
              sillage: "…"   tenue: "…"   concentration: "…"
              Un champ absent n’est pas affiché. Les notes des maisons sont celles du parfum d’origine.
+             accords, caractere, evoque, moment : textes courts du portrait (tirés du catalogue).
+             avis: { tenue: 7.3, sillage: 7.1, version: "l’eau de parfum" } : moyennes sur 10 relevées sur
+             Parfumo en décembre 2026, affichées en jauges. « avis » remplace « sillage » et « tenue ».
