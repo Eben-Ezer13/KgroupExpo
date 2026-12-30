@@ -32,6 +32,21 @@
       ton: "maison", familles: FAMILLES.filter(f => f[1].test(txt)).map(f => f[0]) };
   });
   parfums.push(...maisons);
+  /* Notes : pyramide (tête, cœur, fond) ou notes principales ; seules les lignes remplies s'affichent */
+  const lignesNotes = p => { const n = p.notes || {};
+    return [["Tête", n.tete], ["Cœur", n.coeur], ["Fond", n.fond], ["Notes principales", n.principales]].filter(l => l[1]); };
+  const toutesNotes = p => lignesNotes(p).map(l => l[1]).join(", ");
+  function apercuNotes(p) {
+    const l = lignesNotes(p).map(x => x[1].replace(/ \([^)]*\)/g, "").split(/,\s*/));
+    return (l.length > 1 ? l.map(x => x[0]) : (l[0] || []).slice(0, 3)).map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join(", ");
+  }
+  function profil(p) {
+    const n = lignesNotes(p), pyr = n.length > 1;
+    const infos = [["Sillage", p.sillage], ["Tenue", p.tenue], ["Concentration", p.concentration]].filter(l => l[1]);
+    const dl = l => l.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join("");
+    if (!n.length && !infos.length) return "";
+    return `<div class="profil">${pyr ? `<h3>Notes olfactives</h3>` : ""}<dl>${dl(n)}${dl(infos)}</dl>${n.length && p.ton === "maison" && D.maisons.noteFiche ? `<p class="source">${esc(D.maisons.noteFiche)}</p>` : ""}</div>`;
+  }
   const trouver = id => parfums.find(p => p.id === id);
   const V = D.vente || {}, CMD = V.commandeEnLigne !== false, PRIX = V.afficherPrix !== false;
   const QMAX = D.quantiteMax || 99, nombre = n => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
@@ -174,13 +189,13 @@
   function filtrer() {
     const mots = sansAccent(etat.q).split(/\s+/).filter(Boolean);
     const r = maisons.filter(p => (!etat.genre || p.genre === etat.genre) && (!etat.maison || p.maison === etat.maison) && (!etat.famille || p.familles.includes(etat.famille)) &&
-      mots.every(m => sansAccent([p.nom, p.maison, p.description].join(" ")).includes(m)));
+      mots.every(m => sansAccent([p.nom, p.maison, p.description, toutesNotes(p)].join(" ")).includes(m)));
     const filtre = !!(mots.length || etat.genre || etat.maison || etat.famille);
     const vus = filtre || etat.tout ? r : r.slice(0, APERCU);
     $("#compte").textContent = r.length ? `${r.length} parfum${r.length > 1 ? "s" : ""}` : "";
     $("#effacer").hidden = !filtre;
     $("#plus").hidden = vus.length === r.length; $("#plus").textContent = `Voir les ${r.length} parfums`;
-    $("#registre").innerHTML = vus.map(p => `<li><button type="button" data-fiche="${esc(p.id)}" aria-haspopup="dialog"><b>${esc(p.nom)}</b>${p.maison ? `<span class="ma">${esc(p.maison)}</span>` : ""}<span class="fa">${esc(p.familles.slice(0, 3).join(", "))}</span></button></li>`).join("")
+    $("#registre").innerHTML = vus.map(p => `<li><button type="button" data-fiche="${esc(p.id)}" aria-haspopup="dialog"><b>${esc(p.nom)}</b>${p.maison ? `<span class="ma">${esc(p.maison)}</span>` : ""}<span class="fa">${esc(p.familles.slice(0, 3).join(", "))}</span>${apercuNotes(p) ? `<span class="no">${esc(apercuNotes(p))}</span>` : ""}</button></li>`).join("")
       || `<li class="rien">Aucun parfum ne correspond. Essayez un autre mot${CMD ? ", ou écrivez-nous : nous vous conseillerons" : ""}.</li>`;
   }
   filtrer();
@@ -247,6 +262,7 @@
         ${p.accroche ? `<p class="titre">« ${esc(p.accroche)} »</p>` : ""}
         ${p.description ? `<p>${esc(p.description)}</p>` : ""}
         ${uni.length ? `<p class="uni"><strong>Univers olfactif</strong> ${esc(uni.join(" • "))}</p>` : ""}
+        ${profil(p)}
         <fieldset><legend>${CMD ? "Choisissez votre format" : PRIX ? "Prix selon le format" : "Formats disponibles"}</legend><div class="formats">${D.formats.map(f => `<label><input type="radio" name="format" value="${f.ml}" ${f === depart ? "checked" : ""}><span>${f.ml} ml</span></label>`).join("")}</div></fieldset>
         ${CMD ? `<div class="quantite"><label for="f-qte">Quantité</label><div class="pas-qte"><button type="button" data-qte="-1" aria-label="Diminuer la quantité">−</button><input id="f-qte" type="number" inputmode="numeric" min="1" max="${QMAX}" step="1" value="1"><button type="button" data-qte="1" aria-label="Augmenter la quantité">+</button></div>${PRIX ? `<span class="unite" data-unite></span>` : ""}</div>` : ""}
         <div class="achat">${PRIX ? `<p class="somme" aria-live="polite"><span data-prix></span> <small>DH</small></p>` : ""}${CMD ? `<button type="button" class="btn" data-ajouter>Ajouter au panier</button>` : `<p class="conseil">${esc(V.message)}</p>`}</div>${CMD ? `<p class="direct"><a class="lien" data-commander ${choix} ${ext}>Commander uniquement ce parfum</a></p>` : ""}</div></div>`;

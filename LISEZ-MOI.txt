@@ -27,3 +27,8 @@ COMMERCIAUX  Rubrique « equipe » dans data/site-data.js : nom, numéro WhatsAp
 
 PANIER       Le panier du client reste sur son appareil. Textes envoyés sur WhatsApp : « messages » dans data/site-data.js.
              quantiteMax fixe la quantité maximale par parfum.
+
+NOTES        Dans la ligne d’un parfum (data/site-data.js), ajoutez si vous les connaissez :
+             notes: { tete: "…", coeur: "…", fond: "…" }  ou  notes: { principales: "…" }
+             sillage: "…"   tenue: "…"   concentration: "…"
+             Un champ absent n’est pas affiché. Les notes des maisons sont celles du parfum d’origine.
